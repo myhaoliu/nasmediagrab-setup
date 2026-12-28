@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaGrab setup</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#f4f3ef, #16181b); --card: light-dark(#fff, #1f2226); --ink: light-dark(#1d2023, #eceae4);
+    --dim: light-dark(#62666b, #a2a6ab); --line: light-dark(#dad8d1, #363a40); --go: light-dark(#0b6b57, #4cc3a5); --go-ink: light-dark(#fff, #0c1f1a); --bad: light-dark(#a8321f, #ff9d8a); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2.5rem 1rem 5rem; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .4rem; text-wrap: balance; }
+  h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+  p { margin: 0 0 1rem; } .dim { color: var(--dim); } small, .small { font-size: .88rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+  label { display: block; margin: .75rem 0 .25rem; font-weight: 600; font-size: .92rem; }
+  input, select { width: 100%; padding: .65rem .75rem; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; font-weight: 600; padding: .65rem 1.1rem; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  button.main { background: var(--go); color: var(--go-ink); border-color: var(--go); width: 100%; padding: .85rem; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+  .row { display: flex; gap: .75rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+  .row output { flex: 1; min-width: 12rem; font-size: .92rem; } .ok { color: var(--go); } .bad { color: var(--bad); }
+  ol { list-style: none; margin: 0; padding: 0; } ol li { padding: .5rem 0 .5rem 2rem; position: relative; }
+  ol li::before { content: "✓"; position: absolute; left: .3rem; color: var(--go); font-weight: 700; } ol li.now::before { content: "…"; } ol li.bad::before { content: "!"; color: var(--bad); }
+  ol.numbered { counter-reset: step; } ol.numbered li { counter-increment: step; } ol.numbered li::before { content: counter(step) "."; }
+  details { margin: .75rem 0 0; } summary { cursor: pointer; font-weight: 600; } ul { padding-left: 1.2rem; margin: .5rem 0; overflow-wrap: anywhere; }
+  .qr { width: fit-content; margin: 0 auto 1rem; border-radius: 8px; overflow: hidden; } .qr svg { display: block; }
+  a { color: var(--go); } details ol { margin-top: .25rem; } details ol li { padding-top: .25rem; padding-bottom: .25rem; }
+  code { overflow-wrap: anywhere; } [hidden] { display: none !important; }
+</style>
+<main>
+  <h1 id="title">Set up your NAS</h1>
+  <p class="dim" id="lead">Fill in the boxes, press Set up, then scan a code with your iPhone. What you type is saved only on your NAS.</p>
+
+  <form id="form" autocomplete="off" hidden>
+    <p class="small dim" id="accounts">No accounts yet? Each box says how to get one. You can close this page and open Set Up NAS again when you have them.</p>
+    <section>
+      <h2>1. Usenet provider</h2><p class="dim small">Where the files come from.</p>
+      <label for="provider">Which one?</label><select id="provider"><option value="">Choose yours</option></select>
+      <div id="ownServer" hidden><label for="host">News server address</label><input id="host" inputmode="url" placeholder="news.example.com" autocapitalize="none" spellcheck="false"></div>
+      <label for="user">Username</label><input id="user" autocapitalize="none" spellcheck="false">
+      <label for="password">Password</label><input id="password" type="password" autocomplete="new-password">
+      <div class="row"><button type="button" data-test="usenet">Test</button><output id="out-usenet"></output></div>
+      <details class="small"><summary>How do I get this?</summary><ol class="numbered"><li>Sign up with any Usenet provider. It is a paid plan, by the month or the year.</li>
+        <li>Look in its welcome email for a username and password. They can differ from the ones for its website.</li><li>Not in the list? Choose “Another one”. The news server address is in the same email.</li></ol></details>
+    </section>
+    <section>
+      <h2>2. Indexer</h2><p class="dim small">The search engine that finds the files.</p>
+      <label for="site">Which one?</label>
+      <select id="site"><option value="https://api.nzbgeek.info">NZBGeek</option><option value="https://nzbfinder.ws">NZBFinder</option><option value="">Another one</option></select>
+      <div id="other" hidden><label for="indexerUrl">Its address</label><input id="indexerUrl" inputmode="url" placeholder="https://" autocapitalize="none" spellcheck="false"></div>
+      <label for="indexerKey">API key</label><input id="indexerKey" type="password" autocomplete="new-password">
+      <div class="row"><button type="button" data-test="indexer">Test</button><output id="out-indexer"></output></div>
+      <details class="small"><summary>How do I get this?</summary><ol class="numbered"><li>Sign up on the indexer's website and choose a plan that includes API access.</li>
+        <li>Open your profile or account page there and copy the API key.</li></ol></details>
+    </section>
+    <section>
+      <h2>3. TMDB</h2><p class="dim small">Posters, descriptions and what's popular. Free.</p>
+      <label for="tmdb">API key</label><input id="tmdb" type="password" autocomplete="new-password">
+      <div class="row"><button type="button" data-test="tmdb">Test</button><output id="out-tmdb"></output></div>
+      <details class="small"><summary>How do I get this?</summary><ol class="numbered"><li>On a computer, make a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noreferrer">themoviedb.org</a> and confirm the email it sends you.</li>
+        <li>Open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Settings, then API</a> and ask for a key for your own, personal use.</li>
+        <li>The form asks what it is for. For example: “Browsing movies at home on my phone”.</li>
+        <li>Copy the API key. The longer “read access token” works too.</li></ol></details>
+    </section>
+    <section id="subtitles">
+      <h2>4. Subtitles <span class="dim small">(optional)</span></h2><p class="dim small">Looks for missing subtitles once a day, for what you own and for everything new.</p>
+      <label for="subUser">OpenSubtitles username</label><input id="subUser" autocapitalize="none" spellcheck="false">
+      <label for="subPassword">Password</label><input id="subPassword" type="password" autocomplete="new-password">
+      <label for="language1">Language</label><select id="language1"></select>
+      <label for="language2">Second language</label><select id="language2"><option value="">None</option></select>
+      <div class="row"><button type="button" data-test="subtitles">Test</button><output id="out-subtitles"></output></div>
+      <details class="small"><summary>How do I get this?</summary><ol class="numbered"><li>Make a free account at <a href="https://www.opensubtitles.com" target="_blank" rel="noreferrer">opensubtitles.com</a>. An account for opensubtitles.org does not work here.</li>
+        <li>Use your username above, not your email address.</li><li>A free account allows a small number of downloads a day. Test shows how many.</li></ol></details>
+    </section>
+    <section>
+      <h2>Your library</h2>
+      <p class="small">New downloads are saved here. What is already in these folders is counted as owned; nothing is moved, renamed or deleted.</p>
+      <ul id="folders" class="small"></ul><p id="others" class="dim small"></p>
+      <details class="small"><summary>More options</summary>
+        <label for="keepFree">Pause downloads when less than this many GB are free</label><input id="keepFree" type="number" min="1" max="100000" inputmode="numeric">
+        <label for="connections">Connections to your Usenet provider</label><input id="connections" type="number" min="1" max="500" inputmode="numeric">
+        <p class="dim">More can be faster, up to what your plan allows.</p></details>
+    </section>
+    <button class="main">Set up</button>
+  </form>
+
+  <section id="progress" hidden aria-live="polite"><ol id="steps"></ol><p id="error" class="bad" hidden></p><button id="again" hidden>Go back and try again</button></section>
+
+  <form id="review" hidden>
+    <section><h2>Help with a few names</h2><p class="dim small">The names of these folders leave some doubt. Where one title is likely, it is already picked. Check each one, or leave it out.</p><div id="rows"></div>
+      <div class="row"><button class="main">Save my choices</button></div></section>
+  </form>
+
+  <div id="done" hidden>
+    <section id="getApp" hidden><h2>1. Get the app</h2><p>Point your iPhone's camera at this code. It opens the App Store, where the app is free.</p>
+      <div class="qr" id="qrApp"></div><p class="small dim">Or open <a id="appLink" target="_blank" rel="noreferrer">its App Store page</a>.</p></section>
+    <section><h2 id="connect">Connect it to your NAS</h2><p id="connectHow">Open the app and scan this code.</p><div class="qr" id="qr"></div><p>This code is the key to your downloads, so don't share a picture of it.</p>
+      <p class="dim small">Already connected your iPhone? Then you don't need to scan it again.</p>
+      <p class="dim small">To see this code again later, open Set Up NAS, leave the boxes empty and press Set up.</p></section>
+    <section id="tv"><h2>Watch on your TV</h2>
+      <p id="tvProblem" class="bad" hidden></p>
+      <ol id="tvSteps" class="small numbered"><li>On the TV, install the free app <b>Jellyfin</b> from its app store and open it.</li>
+        <li>Choose <b id="tvName"></b>. If the TV doesn't find it, type <b id="tvUrl"></b></li><li>Choose <b>Home</b>. It has no password: leave that empty and sign in.</li></ol>
+      <p class="dim small">Posters fill in over the first hour or so. Anyone on your home network can watch, but not change or delete anything.</p></section>
+    <section id="plex" hidden><h2>Watch with Plex</h2><p class="small" id="plexNew">MediaGrab doesn't install Plex, but if you use it, it can play everything you download.</p>
+      <ol class="small numbered"><li>In Plex, make sure there is a library for movies with the folder <b id="plexMovies"></b> and one for TV shows with the folder <b id="plexShows"></b>.</li>
+        <li>In Plex, open Settings &gt; Library and turn on <b>Scan my library automatically</b>. New downloads then show up by themselves.</li>
+        <li>If Plex can't open a folder: in DSM, open Control Panel &gt; Shared Folder, choose the first part of that folder's name and press Edit. Under Permissions, change the list to <b>System internal user</b> and give <b>PlexMediaServer</b> Read only.</li></ol></section>
+    <section id="notes" hidden><h2>Good to know</h2><div id="noteList"></div></section>
+    <section id="support" hidden><h2>Support MediaGrab</h2><p>MediaGrab is free. If it is useful to you, you can help keep it going.</p><p><a id="supportLink" target="_blank" rel="noreferrer">Leave a tip on Ko-fi</a></p></section>
+    <button class="main" id="finish">Done. Switch this page off</button>
+  </div>
+  <p class="small dim" id="help" style="margin-top: 1rem" hidden>Stuck? <a id="helpLink" target="_blank" rel="noreferrer">Get help</a>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), show = (...ids) => ["form","progress","review","done"].forEach(i => $(i).hidden = !ids.includes(i));
+const post = async (path, body) => {
+  let reply; try { reply = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }
+  catch { throw Error("The NAS did not answer. Check that it is on, then try again."); }
+  const data = await reply.json(); if (!reply.ok) throw Error(data.error); return data; };
+const values = () => ({provider: $("provider").value, host: $("host").value, user: $("user").value, password: $("password").value, connections: $("connections").value, keepFree: $("keepFree").value, locale: navigator.language || "", indexerUrl: $("site").value || $("indexerUrl").value, indexerKey: $("indexerKey").value, tmdb: $("tmdb").value,
+  subUser: $("subUser").value, subPassword: $("subPassword").value, languages: [$("language1").value, $("language2").value].filter(Boolean).join()});
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
+let providers = {};
+$("provider").onchange = () => { $("ownServer").hidden = $("provider").value !== "other"; $("connections").value = providers[$("provider").value]?.connections ?? ""; };
+$("site").onchange = () => $("other").hidden = $("site").value !== "";
+document.querySelectorAll("[data-test]").forEach(button => button.onclick = async () => {
+  const out = $("out-" + button.dataset.test); button.disabled = true; out.className = "dim"; out.textContent = "Testing…";
+  try { out.textContent = (await post("test", {kind: button.dataset.test, ...values()})).ok; out.className = "ok"; }
+  catch (e) { out.textContent = e.message; out.className = "bad"; }
+  button.disabled = false; });
+$("form").onsubmit = async e => { e.preventDefault(); try { await post("setup", values()); follow(); } catch (x) { fail(x.message); } };
+$("again").onclick = () => { $("title").textContent = "Set up your NAS"; $("lead").textContent = "Fix the box that was mentioned, then press Set up again. Nothing you typed is lost."; $("again").hidden = $("error").hidden = true; show("form"); };
+const fail = text => { show("progress"); $("error").textContent = text; $("error").hidden = $("again").hidden = false; };
+$("review").onsubmit = async e => { e.preventDefault(); const answers = {movies: {}, shows: {}};
+  document.querySelectorAll("#rows select").forEach(s => answers[s.dataset.kind][s.dataset.path] = Number(s.value));
+  try { await post("resolve", answers); follow(); } catch (x) { fail(x.message); } };
+$("finish").onclick = async () => { try { await post("finish", {}); } catch {} $("title").textContent = "All done"; $("lead").textContent = "Your NAS is ready and this page is switched off. You can close it."; show(); };
+
+function draw(steps, state) {
+  $("steps").replaceChildren(...steps.map((s, i) => { const li = el("li", s.text), last = i === steps.length - 1;
+    if (s.note) li.append(el("div", s.note, {className: "dim small"})); if (last && state !== "done") li.className = state === "failed" ? "bad" : "now"; return li; })); }
+async function follow() {
+  show("progress"); $("error").hidden = $("again").hidden = true;
+  $("title").textContent = "Setting up your NAS"; $("lead").textContent = "A large library can take a while. You can leave this page open and come back.";
+  for (;;) { let s; try { s = await (await fetch("status")).json(); } catch { await new Promise(r => setTimeout(r, 2000)); continue; }
+    draw(s.steps, s.state);
+    if (s.state === "failed") return fail(s.error);
+    if (s.state === "done") return finished(s);
+    await new Promise(r => setTimeout(r, 1000)); } }
+async function code(id, path, most) {
+  $(id).innerHTML = await (await fetch(path)).text();
+  // A whole number of pixels per square keeps the code sharp, so phones read it easily.
+  const svg = $(id).firstChild, size = svg.viewBox.baseVal.width, dots = devicePixelRatio || 1;
+  svg.style.width = Math.max(1, Math.floor(Math.min(most, $(id).parentElement.clientWidth - 40) * dots / size)) * size / dots + "px"; }
+async function finished(s) {
+  const rows = Object.entries(s.library).flatMap(([kind, l]) => l.review.map(r => ({kind, ...r})));
+  if (rows.length) {
+    $("rows").replaceChildren(...rows.map((r, i) => { const box = el("div", ""), pick = el("select", "", {id: "pick" + i});
+      pick.dataset.kind = r.kind; pick.dataset.path = r.path;
+      pick.append(el("option", "Leave this one out", {value: 0}), ...r.choices.map(c => el("option", c.label, {value: c.id, selected: c.id === r.guess})));
+      box.append(el("label", r.name, {htmlFor: "pick" + i}), pick); return box; }));
+    $("title").textContent = "Check a few names"; $("lead").textContent = "Then you get the code for your iPhone.";
+    return show("review"); }
+  show("progress", "done");
+  if (s.links.app) { $("getApp").hidden = false; $("appLink").href = s.links.app; $("connect").textContent = "2. Connect it to your NAS"; await code("qrApp", "qr-app", 200); }
+  if (s.links.support) { $("support").hidden = false; $("supportLink").href = s.links.support; }
+  await code("qr", "qr", 420); $("tv").hidden = !s.tv.on; $("plex").hidden = s.tv.on && !s.plex; $("plexNew").hidden = s.plex;
+  [$("plexMovies").textContent, $("plexShows").textContent] = s.folders.map(f => f.replace(/^\/volume\d+\//, ""));
+  $("tvName").textContent = s.nas; $("tvUrl").textContent = s.tv.url; $("tvSteps").hidden = !!s.tv.problem; $("tvProblem").hidden = !s.tv.problem;
+  $("tvProblem").textContent = `Jellyfin is not ready yet: ${s.tv.problem} Downloads work. To try again, open Set Up NAS later.`;
+  $("title").textContent = "Your NAS is set up"; $("lead").textContent = s.links.app ? "Two codes to go: one for the app, one to connect it." : "Now connect your iPhone.";
+  const list = [], add = (title, items) => { if (items.length) { const d = el("details", ""), u = el("ul", "", {className: "small"}); u.append(...items.map(t => el("li", t))); d.append(el("summary", `${title} (${items.length})`), u); list.push(d); } };
+  for (const l of Object.values(s.library)) {
+    add("You have two copies of", l.copies.map(c => `${c.title}: “${c.a}” and “${c.b}”`));
+    add("Loose files, not counted as owned. Put each in its own folder to count it", l.loose);
+    add("Files the NAS could not recognize, so not counted as owned", l.unread);
+    add("Not found in the online catalog, so not counted as owned", l.unknown);
+    add("Folders the tools are not allowed to open", l.closed);
+    add("Folders without a video", l.empty); }
+  $("noteList").replaceChildren(...list); $("notes").hidden = !list.length; }
+
+(async () => { const s = await (await fetch("status")).json();
+  $("folders").replaceChildren(...s.folders.map(f => el("li", f)));
+  if (s.others.length) $("others").textContent = `Also counted, and left as they are: ${s.others.join(", ")}.`;
+  providers = s.providers; for (const [id, x] of Object.entries(providers)) $("provider").append(el("option", id === "other" ? "Another one" : x.name, {value: id}));
+  for (const [id, name] of Object.entries(s.languages)) for (const box of ["language1", "language2"]) $(box).append(el("option", name, {value: id}));
+  const mine = new Intl.DisplayNames(["en"], {type: "language"}).of((navigator.language || "en").slice(0, 2)), saved = s.have.subtitles || [];
+  $("language1").value = saved[0] || Object.keys(s.languages).find(x => s.languages[x].startsWith(mine)) || "eng"; $("language2").value = saved[1] || "";
+  if (s.have.provider) { $("provider").value = s.have.provider; $("provider").onchange(); $("host").value = s.have.provider === "other" ? s.have.host : ""; }
+  $("connections").value = s.have.connections ?? ""; $("keepFree").value = s.have.keepFree ?? ""; $("subtitles").hidden = !s.tv.on;
+  if (s.links.help) { $("help").hidden = false; $("helpLink").href = s.links.help; }
+  for (const k of ["usenet", "indexer", "tmdb", "subtitles"]) if (k === "subtitles" ? saved.length : s.have[k]) { const o = $("out-" + k); o.textContent = "Already saved. Leave empty to keep it."; o.className = "ok"; $("accounts").hidden = true; }
+  s.state === "idle" ? show("form") : follow(); })();
+</script>
+</html>

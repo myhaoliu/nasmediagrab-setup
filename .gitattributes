@@ -1,0 +1,5 @@
+# Windows needs its own line ends in these, a Mac and the NAS the others
+*.cmd -text
+*.command text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
