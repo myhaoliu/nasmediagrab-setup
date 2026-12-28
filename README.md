@@ -25,7 +25,7 @@ can get the accounts after that. Nothing else on your NAS is changed.
 
 1. On the NAS, open **Package Center** and install **Container Manager**.
 2. On the NAS, open **Control Panel > Terminal & SNMP** and tick **Enable SSH service**.
-3. Download `MediaGrab-Setup` from the [Releases page](https://github.com/myhaoliu/nasmediagrab-setup/releases) and unzip it.
+3. [Download the setup package](https://github.com/myhaoliu/nasmediagrab-setup/archive/refs/heads/main.zip) and unzip it.
 4. **Mac:** open **Set Up NAS.command**. **Windows:** open **Set Up NAS.cmd**.
 5. Answer its questions. It asks for your NAS password, and for your movie and show folders if it isn't sure.
 6. The setup page opens in your browser. Fill in the boxes and press **Set up**.
