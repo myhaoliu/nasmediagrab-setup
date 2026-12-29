@@ -174,8 +174,8 @@ def subtitles_saved():
     try:
         account = call(f"Plugins/{ADDON}/Configuration", token=sign_in())
         return languages() if account.get("Username") and not account.get("CredentialsInvalid") else []
-    except Problem:
-        return []
+    except Problem:  # still starting, so this can't be checked now
+        return languages()
 
 
 def save_subtitles(user, password, chosen):

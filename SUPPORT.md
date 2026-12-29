@@ -6,7 +6,9 @@
 
 **It keeps looking for a copy.** Nothing suitable has turned up yet. Your NAS keeps checking by itself. You can stop it in Downloads.
 
-**Can I use it away from home?** Yes, with Tailscale on the NAS and the iPhone. Then open Set Up NAS again and scan the new code.
+**Can I use it away from home?** Yes. Pick what you want: the app saves it and sends it to your NAS when you open the app at home. To connect right away from anywhere, open Set Up NAS again, choose the relay and scan the new code. If you use Tailscale on the NAS and the iPhone, the app also connects through that. Open Set Up NAS again and scan the new code.
+
+**I lost my iPhone.** If you use the relay, open Set Up NAS, leave the boxes empty, press Set up, then press Make a new code on the last page. The old code then stops working away from home. Scan the new one with the iPhones you still have.
 
 **How do I watch on my TV?** With Plex if you have it, or with Jellyfin, which the setup can install for you.
 

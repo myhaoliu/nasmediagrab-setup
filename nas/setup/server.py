@@ -20,7 +20,7 @@ NAMING = threading.Lock()
 TV = {"on": jellyfin.ON, "url": ENV["JELLYFIN_URL"], "problem": ""}
 with open(os.path.join(HERE, "links.json")) as file:  # each is shown once it is filled in
     LINKS = {name: link for name, link in json.load(file).items() if link.startswith("https://")}
-FIELDS = ("provider", "host", "user", "password", "connections", "indexerUrl", "indexerKey", "tmdb", "subUser", "subPassword", "languages", "keepFree", "locale")
+FIELDS = ("provider", "host", "user", "password", "connections", "indexerUrl", "indexerKey", "tmdb", "subUser", "subPassword", "languages", "keepFree", "locale", "away")
 LIBRARIES = {"movies": Library(RADARR), "shows": Library(SONARR)}
 
 
@@ -72,7 +72,7 @@ def set_up(form):
     if jellyfin.ON and (form["subUser"] or form["subPassword"]):
         jellyfin.test_subtitles(form["subUser"], form["subPassword"], form["locale"])
         jellyfin.save_subtitles(form["subUser"], form["subPassword"], form["languages"])
-    elif jellyfin.subtitles_saved():
+    elif jellyfin.ON and jellyfin.languages():
         jellyfin.save_subtitles("", "", form["languages"])
 
     JOB.step("Setting up the downloader")
@@ -99,7 +99,22 @@ def set_up(form):
             traceback.print_exc()
             TV["problem"] = str(problem) if isinstance(problem, Problem) else "Something unexpected went wrong."
             JOB.note("Not ready yet. " + TV["problem"])
+    if form["away"] == "relay" and "relay" in LINKS:
+        JOB.step("Connecting to the relay")
+        tools.choose_relay(LINKS["relay"])
+        wait_for_relay()
+    elif form["away"] == "save":
+        tools.forget_away()
     scan()
+
+
+def wait_for_relay():
+    for _ in range(40):
+        now = tools.away()
+        if now["state"] == "connected":
+            return
+        time.sleep(0.5)
+    JOB.note(f"Not connected yet. {now['text']} Your NAS keeps trying by itself.".replace("  ", " "))
 
 
 def scan():
@@ -211,7 +226,7 @@ class Page(BaseHTTPRequestHandler):
         elif rest == "status":
             self.send(200, {
                 "state": JOB.state, "steps": JOB.steps, "error": JOB.error, "nas": ENV["NAS_NAME"], "tv": TV, "plex": bool(ENV.get("WITH_PLEX")),
-                "links": LINKS, "folders": [ENV["MOVIES_DIR"], ENV["SHOWS_DIR"]],
+                "links": LINKS, "away": tools.away(), "folders": [ENV["MOVIES_DIR"], ENV["SHOWS_DIR"]],
                 "providers": {key: {"name": name, "connections": most} for key, (name, _, most) in tools.PROVIDERS.items()}, "languages": jellyfin.LANGUAGES,
                 "others": [os.path.basename(path) for library in LIBRARIES.values() for path in library.others],
                 "have": {**tools.configured(), "subtitles": jellyfin.subtitles_saved()} if JOB.state != "running" else {},
@@ -240,6 +255,9 @@ class Page(BaseHTTPRequestHandler):
                 self.send(200, {"ok": True})
             elif rest == "resolve":
                 JOB.start(resolve, data)
+                self.send(200, {"ok": True})
+            elif rest == "new-code" and JOB.state == "done" and "relay" in LINKS and tools.away()["on"]:
+                tools.choose_relay(LINKS["relay"], new_code=True)
                 self.send(200, {"ok": True})
             elif rest == "finish":
                 self.send(200, {"ok": True})

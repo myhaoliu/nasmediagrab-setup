@@ -51,7 +51,7 @@ printf '%s\n' "$NAS" >"$ADDRESS_FILE"
 
 echo
 echo "Step 2 of 3: copying the setup files"
-COPYFILE_DISABLE=1 tar -czf - -C nas compose.yaml install.sh uninstall.sh setup/server.py setup/tools.py setup/library.py setup/jellyfin.py setup/qrcodegen.py setup/page.html setup/links.json |
+COPYFILE_DISABLE=1 tar -czf - -C nas compose.yaml install.sh uninstall.sh away/away.py setup/server.py setup/tools.py setup/library.py setup/jellyfin.py setup/qrcodegen.py setup/page.html setup/links.json |
   "${SSH[@]}" "$NAS" "umask 077; mkdir $KIT && tar -xzf - -C $KIT" || stop "Could not copy the files to the NAS."
 
 echo

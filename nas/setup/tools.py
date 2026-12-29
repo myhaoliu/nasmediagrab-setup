@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import secrets
 import socket
 import ssl
 import time
@@ -360,16 +361,52 @@ def read_tmdb():
 
 
 def save_tmdb(key):
-    with open(os.open("/state/tmdb", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
-        file.write(key)
+    write_private("/state/tmdb", key)
+
+
+def write_private(path, text):
+    """All at once, so nobody reads half of it."""
+    with open(os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
+        file.write(text)
+    os.replace(path + ".new", path)
+
+
+# Away from home. The helper (away/away.py) runs next door: it reads the choice and writes down how it goes.
+def read_away(name):
+    try:
+        with open(f"/away/{name}.json") as file:
+            return json.load(file)
+    except (OSError, ValueError):
+        return None
+
+
+def choose_relay(link, new_code=False):
+    """The key is made here and only leaves inside the code on the page. The relay never gets it."""
+    made, relay = read_away("choice"), "wss://" + link.removeprefix("https://").rstrip("/")
+    if new_code or not made or made["relay"] != relay:
+        forget_away("status")
+        write_private("/away/choice.json", json.dumps({"relay": relay, "key": secrets.token_urlsafe(32)}))
+
+
+def forget_away(name="choice"):
+    try:
+        os.remove(f"/away/{name}.json")
+    except FileNotFoundError:
+        pass
+
+
+def away():
+    """For the page: whether the relay was chosen, and how it goes."""
+    return {"on": True, "state": "connecting", "text": "", **(read_away("status") or {})} if read_away("choice") else {"on": False}
 
 
 def pairing():
     """What the QR code tells the app."""
+    made = read_away("choice")
     return json.dumps({
         "mediagrab": 1, "name": ENV["NAS_NAME"], "hosts": ENV["NAS_ADDRESSES"].split(","),
         "radarr": [int(ENV["RADARR_PORT"]), ENV["RADARR_KEY"]],
         "sonarr": [int(ENV["SONARR_PORT"]), ENV["SONARR_KEY"]],
         "sabnzbd": [int(ENV["SABNZBD_PORT"]), ENV["SABNZBD_KEY"]],
-        "tmdb": read_tmdb(),
+        "tmdb": read_tmdb(), **({"away": [made["relay"], made["key"]]} if made else {}),
     }, separators=(",", ":"))

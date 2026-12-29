@@ -19,6 +19,7 @@
   button.main { background: var(--go); color: var(--go-ink); border-color: var(--go); width: 100%; padding: .85rem; }
   button:disabled { opacity: .5; cursor: default; }
   :focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+  .pick { display: flex; gap: .7rem; font-weight: 400; font-size: 1rem; cursor: pointer; } .pick input { width: auto; flex: none; margin: .3rem 0 0; accent-color: var(--go); }
   .row { display: flex; gap: .75rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
   .row output { flex: 1; min-width: 12rem; font-size: .92rem; } .ok { color: var(--go); } .bad { color: var(--bad); }
   ol { list-style: none; margin: 0; padding: 0; } ol li { padding: .5rem 0 .5rem 2rem; position: relative; }
@@ -83,6 +84,13 @@
         <label for="connections">Connections to your Usenet provider</label><input id="connections" type="number" min="1" max="500" inputmode="numeric">
         <p class="dim">More can be faster, up to what your plan allows.</p></details>
     </section>
+    <section id="away" hidden>
+      <h2>When you're away from home</h2>
+      <label class="pick"><input type="radio" name="away" value="save" checked><span><b>Save my requests until I'm home.</b> Nothing goes through a server.</span></label>
+      <label class="pick"><input type="radio" name="away" value="relay"><span><b>Connect right away, through our relay.</b> Works from anywhere. It passes on locked messages that we can't read.</span></label>
+      <p class="dim small" style="margin-top: .75rem">The relay is free for you, but it costs us money to run. <span id="awayTip" hidden>If you use it, <a id="awayTipLink" target="_blank" rel="noreferrer">a small tip on Ko-fi</a> helps keep it going.</span></p>
+      <p class="dim small" id="awaySwitch" hidden>If you change this, scan the new code at the end with your iPhone.</p>
+    </section>
     <button class="main">Set up</button>
   </form>
 
@@ -97,8 +105,11 @@
     <section id="getApp" hidden><h2>1. Get the app</h2><p>Point your iPhone's camera at this code. It opens the App Store, where the app is free.</p>
       <div class="qr" id="qrApp"></div><p class="small dim">Or open <a id="appLink" target="_blank" rel="noreferrer">its App Store page</a>.</p></section>
     <section><h2 id="connect">Connect it to your NAS</h2><p id="connectHow">Open the app and scan this code.</p><div class="qr" id="qr"></div><p>This code is the key to your downloads, so don't share a picture of it.</p>
-      <p class="dim small">Already connected your iPhone? Then you don't need to scan it again.</p>
+      <p class="dim small" id="scanned">Already connected your iPhone? Then you don't need to scan it again.</p>
       <p class="dim small">To see this code again later, open Set Up NAS, leave the boxes empty and press Set up.</p></section>
+    <section id="awayDone" hidden><h2>Away from home</h2><p id="awayState" aria-live="polite"></p>
+      <p class="small">Lost an iPhone? Make a new code. The old one then stops working away from home.</p>
+      <div class="row"><button type="button" id="newCode">Make a new code</button><output id="out-new" class="dim"></output></div></section>
     <section id="tv"><h2>Watch on your TV</h2>
       <p id="tvProblem" class="bad" hidden></p>
       <ol id="tvSteps" class="small numbered"><li>On the TV, install the free app <b>Jellyfin</b> from its app store and open it.</li>
@@ -121,7 +132,7 @@ const post = async (path, body) => {
   catch { throw Error("The NAS did not answer. Check that it is on, then try again."); }
   const data = await reply.json(); if (!reply.ok) throw Error(data.error); return data; };
 const values = () => ({provider: $("provider").value, host: $("host").value, user: $("user").value, password: $("password").value, connections: $("connections").value, keepFree: $("keepFree").value, locale: navigator.language || "", indexerUrl: $("site").value || $("indexerUrl").value, indexerKey: $("indexerKey").value, tmdb: $("tmdb").value,
-  subUser: $("subUser").value, subPassword: $("subPassword").value, languages: [$("language1").value, $("language2").value].filter(Boolean).join()});
+  away: $("away").hidden ? "" : document.querySelector("[name=away]:checked").value, subUser: $("subUser").value, subPassword: $("subPassword").value, languages: [$("language1").value, $("language2").value].filter(Boolean).join()});
 const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), {textContent: text}, props);
 let providers = {};
 $("provider").onchange = () => { $("ownServer").hidden = $("provider").value !== "other"; $("connections").value = providers[$("provider").value]?.connections ?? ""; };
@@ -155,6 +166,20 @@ async function code(id, path, most) {
   // A whole number of pixels per square keeps the code sharp, so phones read it easily.
   const svg = $(id).firstChild, size = svg.viewBox.baseVal.width, dots = devicePixelRatio || 1;
   svg.style.width = Math.max(1, Math.floor(Math.min(most, $(id).parentElement.clientWidth - 40) * dots / size)) * size / dots + "px"; }
+// Looks for a minute at most, so a page that is left open can still switch itself off.
+async function relay(tries = 20) {
+  const {away} = await (await fetch("status")).json(), up = away.state === "connected", line = $("awayState");
+  line.textContent = up ? "Connected. The app now works from anywhere." : away.state === "waiting" ? `Not connected yet. ${away.text} Your NAS keeps trying. Until then, the app saves your requests.` : "Connecting to the relay…";
+  line.className = up ? "ok" : "";
+  if (!up && tries) { await new Promise(r => setTimeout(r, 3000)); return relay(tries - 1); } }
+let sure = false;
+$("newCode").onclick = async () => { const out = $("out-new");
+  if (!sure) { sure = true; $("newCode").textContent = "Yes, make a new code"; out.textContent = "Every iPhone then has to scan it, to work away from home."; return; }
+  sure = false; $("newCode").textContent = "Make a new code"; $("newCode").disabled = true;
+  try { await post("new-code", {}); await code("qr", "qr", 420); $("scanned").textContent = "This is the new code. Scan it with every iPhone that should work away from home.";
+    out.textContent = "Done. The new code is above."; out.className = "ok"; $("connect").scrollIntoView({behavior: "smooth"}); relay(); }
+  catch (e) { out.textContent = e.message; out.className = "bad"; }
+  $("newCode").disabled = false; };
 async function finished(s) {
   const rows = Object.entries(s.library).flatMap(([kind, l]) => l.review.map(r => ({kind, ...r})));
   if (rows.length) {
@@ -167,6 +192,7 @@ async function finished(s) {
   show("progress", "done");
   if (s.links.app) { $("getApp").hidden = false; $("appLink").href = s.links.app; $("connect").textContent = "2. Connect it to your NAS"; await code("qrApp", "qr-app", 200); }
   if (s.links.support) { $("support").hidden = false; $("supportLink").href = s.links.support; }
+  if (s.away.on) { $("awayDone").hidden = false; $("scanned").textContent = "Did you connect your iPhone before you chose the relay? Then scan this code again, so the app works from anywhere."; relay(); }
   await code("qr", "qr", 420); $("tv").hidden = !s.tv.on; $("plex").hidden = s.tv.on && !s.plex; $("plexNew").hidden = s.plex;
   [$("plexMovies").textContent, $("plexShows").textContent] = s.folders.map(f => f.replace(/^\/volume\d+\//, ""));
   $("tvName").textContent = s.nas; $("tvUrl").textContent = s.tv.url; $("tvSteps").hidden = !!s.tv.problem; $("tvProblem").hidden = !s.tv.problem;
@@ -191,6 +217,8 @@ async function finished(s) {
   $("language1").value = saved[0] || Object.keys(s.languages).find(x => s.languages[x].startsWith(mine)) || "eng"; $("language2").value = saved[1] || "";
   if (s.have.provider) { $("provider").value = s.have.provider; $("provider").onchange(); $("host").value = s.have.provider === "other" ? s.have.host : ""; }
   $("connections").value = s.have.connections ?? ""; $("keepFree").value = s.have.keepFree ?? ""; $("subtitles").hidden = !s.tv.on;
+  if (s.links.relay) { $("away").hidden = false; $("awaySwitch").hidden = !s.have.usenet; if (s.away.on) document.querySelector("[value=relay]").checked = true;
+    if (s.links.support) { $("awayTip").hidden = false; $("awayTipLink").href = s.links.support; } }
   if (s.links.help) { $("help").hidden = false; $("helpLink").href = s.links.help; }
   for (const k of ["usenet", "indexer", "tmdb", "subtitles"]) if (k === "subtitles" ? saved.length : s.have[k]) { const o = $("out-" + k); o.textContent = "Already saved. Leave empty to keep it."; o.className = "ok"; $("accounts").hidden = true; }
   s.state === "idle" ? show("form") : follow(); })();

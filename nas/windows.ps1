@@ -34,7 +34,7 @@ New-Item -ItemType Directory $work | Out-Null
 try {
   [IO.File]::WriteAllText((Join-Path $work "code.txt"), "$code`n")
   $packed = Join-Path $work "kit.tgz"
-  $files = "compose.yaml", "install.sh", "uninstall.sh", "setup/server.py", "setup/tools.py", "setup/library.py", "setup/jellyfin.py", "setup/qrcodegen.py", "setup/page.html", "setup/links.json"
+  $files = "compose.yaml", "install.sh", "uninstall.sh", "away/away.py", "setup/server.py", "setup/tools.py", "setup/library.py", "setup/jellyfin.py", "setup/qrcodegen.py", "setup/page.html", "setup/links.json"
   & tar -czf $packed -C (Join-Path $folder "nas") @files -C $work code.txt
   if ($LASTEXITCODE -ne 0) { Stop-Here "Could not pack the setup files. Unzip the whole download first, then try again." }
   # As text, because Windows PowerShell changes other bytes on their way into a program.

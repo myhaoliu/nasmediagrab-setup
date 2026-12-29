@@ -22,7 +22,7 @@ read -r -p "Type yes and press Return to remove them. To keep them, just press R
 case "$answer" in [Yy][Ee][Ss]) ;; *) say "Nothing was changed."; exit 0 ;; esac
 
 cd "$TARGET" || exit 1
-"${COMPOSE[@]}" --profile setup --profile tv down || stop "Container Manager could not remove the programs." "Restart the NAS, then try again."
+"${COMPOSE[@]}" --profile setup --profile tv --profile away down || stop "Container Manager could not remove the programs." "Restart the NAS, then try again."
 # Only the versions MediaGrab brought. One that another program uses is refused, and so stays.
 sed -n 's/^ *image: *//p' compose.yaml | sort -u | while read -r image; do docker image rm "$image" >/dev/null 2>&1; done
 

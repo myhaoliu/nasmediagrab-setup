@@ -174,6 +174,8 @@ if [ -z "$WITH_JELLYFIN" ] && [ -n "$(saved WEB_PASSWORD)" ] && [ -t 0 ]; then
   case "$answer" in [Yy]*) WITH_JELLYFIN=yes ;; esac
 fi
 WITH=(); [ -n "$WITH_JELLYFIN" ] && WITH=(--profile tv)
+# The setup page offers the relay once there is one.
+HELPER=(); grep -q '"relay": *"https://' "$HERE/setup/links.json" && HELPER=(--profile away)
 
 # ---------------------------------------------------------------- who runs the tools
 
@@ -230,7 +232,7 @@ AWAY="$(tailscale ip -4 2>/dev/null | head -n1)"
 ADDRESSES="$(printf '%s\n' "$LAN" "$NAME.local" "$AWAY" | grep . | tr '\n' ',' | sed 's/,$//')"
 ZONE="$(readlink -f /etc/localtime 2>/dev/null | sed -n 's#.*/zoneinfo/##p')"
 
-mkdir -p "$TARGET/config/sabnzbd" "$TARGET/config/radarr" "$TARGET/config/sonarr" "$TARGET/config/jellyfin" "$TARGET/config/setup" || stop "could not create $TARGET"
+mkdir -p "$TARGET/config/sabnzbd" "$TARGET/config/radarr" "$TARGET/config/sonarr" "$TARGET/config/jellyfin" "$TARGET/config/setup" "$TARGET/config/away" || stop "could not create $TARGET"
 JELLYFIN_PORT="$(free_port JELLYFIN_PORT 8096)"
 CODE_SENT="$(grep -xE '[0-9a-f]{32}' "$HERE/code.txt" 2>/dev/null)" # from the Windows starter, so it knows the setup page's address
 VIDEO_CHIP=/dev/null; [ -e /dev/dri/renderD128 ] && VIDEO_CHIP=/dev/dri # speeds up converting for TVs that need it
@@ -265,8 +267,8 @@ END
 )"
 (umask 077; printf '%s\n' "$NEW_ENV" >"$OLD_ENV.new") && chmod 600 "$OLD_ENV.new" && mv "$OLD_ENV.new" "$OLD_ENV" || stop "could not save the settings."
 
-cp "$HERE/compose.yaml" "$TARGET/compose.yaml" && mkdir -p "$TARGET/setup" &&
-  cp "$HERE"/setup/*.py "$HERE/setup/page.html" "$HERE/setup/links.json" "$TARGET/setup/" && chmod -R a+rX "$TARGET/setup" || stop "could not copy the setup page."
+cp "$HERE/compose.yaml" "$TARGET/compose.yaml" && mkdir -p "$TARGET/setup" "$TARGET/away" && cp "$HERE/away/away.py" "$TARGET/away/" &&
+  cp "$HERE"/setup/*.py "$HERE/setup/page.html" "$HERE/setup/links.json" "$TARGET/setup/" && chmod -R a+rX "$TARGET/setup" "$TARGET/away" || stop "could not copy the setup page."
 
 if [ -n "$APART" ]; then
   sed -i -e 's#"${LIBRARY}:/library:ro"#"${MOVIES_DIR}:/library/Movies:ro", "${SHOWS_DIR}:/library/Shows:ro"#' \
@@ -301,7 +303,7 @@ fi
 # Setting the mode also replaces any permissions Synology copied from the 'docker' shared folder.
 chown -R "$PUID:$PGID" "$TARGET/config" && chmod -R u+rwX,go-rwx "$TARGET/config"
 docker run --rm -u "$PUID:$PGID" -v "$TARGET/config:/config" --entrypoint sh "$IMAGE" -c '
-  for tool in sabnzbd radarr sonarr jellyfin setup; do : >"/config/$tool/.write-test" && rm "/config/$tool/.write-test" || exit 1; done' \
+  for tool in sabnzbd radarr sonarr jellyfin setup away; do : >"/config/$tool/.write-test" && rm "/config/$tool/.write-test" || exit 1; done' \
   >>"$DETAILS" 2>&1 || stop "the tools cannot save their settings in $TARGET." "$LOOK"
 
 # ---------------------------------------------------------------- start
@@ -309,7 +311,7 @@ docker run --rm -u "$PUID:$PGID" -v "$TARGET/config:/config" --entrypoint sh "$I
 say "Starting the tools (the first time takes a few minutes)..."
 cd "$TARGET" || exit 1
 [ -n "$NEW_ADDON" ] && "${COMPOSE[@]}" "${WITH[@]}" stop jellyfin >>"$DETAILS" 2>&1 # it looks for add-ons only when it starts
-"${COMPOSE[@]}" --profile setup up -d --force-recreate setup >>"$DETAILS" 2>&1 &&
+"${COMPOSE[@]}" --profile setup ${HELPER[@]+"${HELPER[@]}"} up -d --force-recreate setup ${HELPER[@]+away} >>"$DETAILS" 2>&1 &&
   "${COMPOSE[@]}" ${WITH[@]+"${WITH[@]}"} up -d >>"$DETAILS" 2>&1 || stop "the tools did not start." "$LOOK" "$(tail -n 2 "$DETAILS")"
 
 answers() { # answers <address> <seconds>
@@ -350,6 +352,13 @@ fi
 # One link per line, best first. The Mac starter opens the first that answers.
 (umask 077; printf '%s\n' "$LAN" "$NAME.local" | grep . | sed "s#.*#http://&:$PORT/$CODE/#" >"$HERE/setup-link.txt")
 [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER" "$HERE/setup-link.txt"
+# Once the setup page is switched off, the helper for the relay goes too, unless it was chosen there.
+if [ -n "${HELPER[*]-}" ]; then
+  PAGE="$(docker ps -q --no-trunc --filter 'name=^mediagrab-setup-1$')"
+  (trap '' HUP; docker wait "$PAGE"; sleep 60
+    [ -z "$(docker ps -q --filter 'name=^mediagrab-setup-1$')" ] && [ ! -e "$TARGET/config/away/choice.json" ] &&
+      "${COMPOSE[@]}" "${HELPER[@]}" rm -sf away) </dev/null >/dev/null 2>&1 &
+fi
 say ""
 say "Ready. The setup page is:"
 say "  $(head -n1 "$HERE/setup-link.txt")"
