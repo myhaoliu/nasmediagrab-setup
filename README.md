@@ -74,6 +74,16 @@ Subtitles that download by themselves work with Jellyfin only. Plex finds its ow
 Still stuck? Write to [support@punvia.com](mailto:support@punvia.com). When you report a problem, add `docker/mediagrab/INSTALL-DETAILS.txt` from your NAS. Look through it first; it names your
 folders, but no passwords or keys. Never share a picture of the code from the setup page.
 
+## Leave a tip
+
+MediaGrab is free, and everything works the same whether you tip or not. If it is useful to you, a small tip helps keep it going:
+
+1. Open **[ko-fi.com/punvia](https://ko-fi.com/punvia)**.
+2. Choose an amount, and add a message if you like.
+3. Pay. You don't need a Ko-fi account for that.
+
+No money to spare? Telling someone who has a Synology NAS helps just as much.
+
 ## Please use it properly
 
 MediaGrab comes with no movies, shows or links to them. Download only what you have the right to in your country.
