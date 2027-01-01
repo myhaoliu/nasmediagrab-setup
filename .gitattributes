@@ -3,3 +3,5 @@
 *.command text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=lf
+# The website is not part of the download
+docs export-ignore

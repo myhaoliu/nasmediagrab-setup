@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up SABnzbd, Radarr and Sonarr on a Synology NAS</title>
+<meta name="description" content="A free package that installs and connects SABnzbd, Radarr and Sonarr in Container Manager on a Synology NAS. Step by step, from a Mac or Windows PC.">
+<link rel="canonical" href="https://myhaoliu.github.io/nasmediagrab-setup/setup.html">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Set up SABnzbd, Radarr and Sonarr on a Synology NAS">
+<meta property="og:description" content="A free package that installs and connects SABnzbd, Radarr and Sonarr in Container Manager on a Synology NAS. Step by step, from a Mac or Windows PC.">
+<meta property="og:url" content="https://myhaoliu.github.io/nasmediagrab-setup/setup.html">
+<meta property="og:image" content="https://myhaoliu.github.io/nasmediagrab-setup/icon.png">
+<meta name="apple-itunes-app" content="app-id=6852285426">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Set up SABnzbd, Radarr and Sonarr on a Synology NAS", "url": "https://myhaoliu.github.io/nasmediagrab-setup/setup.html", "author": {"@type": "Organization", "name": "Punvia LLC", "email": "support@punvia.com"}, "publisher": {"@type": "Organization", "name": "Punvia LLC", "email": "support@punvia.com"}}</script>
+</head>
+<body>
+<header><nav class="in"><a class="home" href="./"><img src="icon.png" alt="" width="32" height="32">NASMediaGrab</a><a href="setup.html" aria-current=page>Setup guide</a><a href="faq.html">Questions</a><a href="https://github.com/myhaoliu/nasmediagrab-setup">GitHub</a></nav></header>
+<main>
+<section class="band plain"><div class="in"><h1>Set up SABnzbd, Radarr and Sonarr on a Synology NAS</h1>
+<p>You can install and connect these three programs by hand in Container Manager. This free package does it for you: you fill in one page, and it installs them, connects them to each other and to your accounts, and sets up 1080p and 4K.</p>
+<a class="go" href="https://github.com/myhaoliu/nasmediagrab-setup/archive/refs/heads/main.zip">Download the setup package</a></div></section>
+<section class="band soft"><div class="in"><h2>Step by step</h2><ol class="numbered">
+<li>On the NAS, open <b>Package Center</b> and install <b>Container Manager</b>.</li>
+<li>On the NAS, open <b>Control Panel &gt; Terminal &amp; SNMP</b> and tick <b>Enable SSH service</b>.</li>
+<li><a href="https://github.com/myhaoliu/nasmediagrab-setup/archive/refs/heads/main.zip">Download the setup package</a> on your Mac or Windows PC and unzip it.</li>
+<li><b>Mac:</b> open <b>Set Up NAS.command</b>. <b>Windows:</b> open <b>Set Up NAS.cmd</b>.</li>
+<li>Answer its questions. It asks for your NAS password, and for your movie and show folders if it isn’t sure.</li>
+<li>The setup page opens in your browser. Fill in the boxes and press <b>Set up</b>.</li>
+<li><a href="https://apps.apple.com/app/id6852285426">Install the app</a> and scan the code on the page.</li>
+<li>Switch SSH off again if you don’t use it.</li></ol>
+<p class="dim">Your Mac or Windows may warn you about a file it doesn’t know. <a href="https://github.com/myhaoliu/nasmediagrab-setup#set-it-up">The guide on GitHub</a> shows what to press, and you can read every script there first.</p></div></section>
+<section class="band"><div class="in two-up">
+<div><h2>The three accounts</h2><p>You sign up for these yourself. The setup page explains each one and tests what you enter.</p>
+<h3>A Usenet provider</h3><p>This is where the files come from. Paid. Any provider works.</p>
+<h3>An indexer</h3><p>The search engine that finds the files. It needs to offer API access, which is usually paid.</p>
+<h3>TMDB</h3><p>Posters, descriptions and what’s popular. Free.</p></div>
+<div><h2>What the setup takes care of</h2><table><thead><tr><th scope="col">Program</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">SABnzbd</th><td>Downloads from Usenet and unpacks</td></tr>
+<tr><th scope="row">Radarr</th><td>Finds movies, names them and puts them in your library</td></tr>
+<tr><th scope="row">Sonarr</th><td>Does the same for shows, and can get new episodes when they air</td></tr>
+<tr><th scope="row">Jellyfin</th><td>Plays your library on the TV. Only if you want it</td></tr></tbody></table>
+<p style="margin-top:20px">It also finds the movies and shows you already have, and names new files the way Plex expects.</p></div>
+</div></section>
+<section class="band soft"><div class="in two-up">
+<div><h2>Change, update or remove</h2><ul><li><b>Change an account or an option:</b> open Set Up NAS again. Empty boxes keep what was saved.</li><li><b>Update:</b> download the new package and open Set Up NAS. Your settings stay.</li><li><b>Remove:</b> open Remove MediaGrab. Your movies and shows stay.</li></ul></div>
+<div><h2>Rather do it by hand?</h2><p>The <a href="https://trash-guides.info/File-and-Folder-Structure/How-to-set-up/Synology/">TRaSH Guides</a> explain the folders on a Synology NAS well. The app works only with this package, because it needs the code from its last page.</p></div>
+</div></section></main>
+<footer class="band"><div class="in">
+<p><a href="https://apps.apple.com/app/id6852285426">App Store</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/archive/refs/heads/main.zip">Setup package</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/blob/main/SUPPORT.md">Help</a> · <a href="mailto:support@punvia.com">support@punvia.com</a></p>
+<p>Made by Punvia LLC. This website sets no cookies and doesn’t track you. GitHub hosts it.</p>
+<p>NASMediaGrab comes with no movies, shows or links to them. It is not connected to Synology, SABnzbd, Radarr, Sonarr, Jellyfin, Plex or TMDB. It uses the TMDB API but is not endorsed or certified by TMDB. The pictures show the app’s demo with free films.</p>
+</div></footer>
+</body>
+</html>

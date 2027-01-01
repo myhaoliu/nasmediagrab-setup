@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NASMediaGrab: movies and shows on your Synology NAS</title>
+<meta name="description" content="Free iPhone app with a guided setup. Search, tap once, and SABnzbd, Radarr and Sonarr on your Synology NAS do the rest. Bring your own accounts.">
+<link rel="canonical" href="https://myhaoliu.github.io/nasmediagrab-setup/">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NASMediaGrab: movies and shows on your Synology NAS">
+<meta property="og:description" content="Free iPhone app with a guided setup. Search, tap once, and SABnzbd, Radarr and Sonarr on your Synology NAS do the rest. Bring your own accounts.">
+<meta property="og:url" content="https://myhaoliu.github.io/nasmediagrab-setup/">
+<meta property="og:image" content="https://myhaoliu.github.io/nasmediagrab-setup/icon.png">
+<meta name="apple-itunes-app" content="app-id=6852285426">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "NASMediaGrab", "url": "https://myhaoliu.github.io/nasmediagrab-setup/", "installUrl": "https://apps.apple.com/app/id6852285426", "operatingSystem": "iOS 18 or newer", "applicationCategory": "EntertainmentApplication", "description": "Search for movies and shows on your iPhone and add them to your own Synology NAS. A free setup package installs SABnzbd, Radarr and Sonarr.", "image": "https://myhaoliu.github.io/nasmediagrab-setup/icon.png", "screenshot": ["https://myhaoliu.github.io/nasmediagrab-setup/explore.jpg", "https://myhaoliu.github.io/nasmediagrab-setup/quality.jpg", "https://myhaoliu.github.io/nasmediagrab-setup/downloads.jpg"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Punvia LLC", "email": "support@punvia.com"}, "publisher": {"@type": "Organization", "name": "Punvia LLC", "email": "support@punvia.com"}}</script>
+</head>
+<body>
+<header><nav class="in"><a class="home" href="./"><img src="icon.png" alt="" width="32" height="32">NASMediaGrab</a><a href="setup.html">Setup guide</a><a href="faq.html">Questions</a><a href="https://github.com/myhaoliu/nasmediagrab-setup">GitHub</a></nav></header>
+<main>
+<section class="band hero"><div class="in">
+<div class="words"><h1>Add movies and shows to your Synology NAS from your iPhone</h1>
+<p>NASMediaGrab is a free iPhone app with a free guided setup. The setup installs SABnzbd, Radarr and Sonarr on your NAS and connects them. After that you search, tap once, and follow the download.</p>
+<a class="go" href="https://apps.apple.com/app/id6852285426">Get the app</a><a class="go two" href="setup.html">Set up your NAS</a>
+<p><small>The app has a demo, so you can look around without a NAS.</small></p></div>
+<div class="scene"><i></i><i></i><span class="phone"><img src="explore.jpg" alt="The Explore page of the app with filters and rows of movie posters. A check mark shows the movies you already have." width="598" height="1300"></span><span class="phone"><img src="downloads.jpg" alt="The Downloads page with two movies arriving and one still being looked for." width="598" height="1300"></span></div>
+</div></section>
+<section class="band"><div class="in"><h2>Search, pick 1080p or 4K, done</h2><div class="steps">
+<div><span class="phone"><img src="explore.jpg" alt="Lists of trending and popular movies, with filters for genre, year, rating, language and country." width="598" height="1300" loading=lazy></span><h3>Find it</h3><p>Look through what’s popular, or filter by genre, year, rating and language. What you own has a check mark, so you don’t get it twice.</p></div>
+<div><span class="phone"><img src="quality.jpg" alt="A movie’s page asking whether to download in 1080p or 4K, and how much space is free on the NAS." width="598" height="1300" loading=lazy></span><h3>Tap once</h3><p>Choose 1080p or 4K. If there is no 4K copy yet, it takes 1080p first and swaps it later.</p></div>
+<div><span class="phone"><img src="downloads.jpg" alt="Progress bars for two downloads, with speed and time left." width="598" height="1300" loading=lazy></span><h3>Follow along</h3><p>See speed and time left, pause or cancel. Your NAS does the work, so the iPhone can go back in your pocket.</p></div>
+</div></div></section>
+<section class="band soft"><div class="in two-up">
+<div><h2>What you need</h2><ul>
+<li>A Synology NAS with <b>Container Manager</b> and DSM 7.2 or newer</li>
+<li>An iPhone with iOS 18 or newer</li>
+<li>A Mac or Windows PC on the same network, only for the setup</li>
+<li>A <b>Usenet provider</b> (paid) and an <b>indexer</b> (usually paid)</li>
+<li>A <b>TMDB</b> key for posters and descriptions (free)</li></ul>
+<p>The setup page tells you how to get each account. <a href="setup.html">Read the setup guide</a></p></div>
+<div><h2>What gets installed on your NAS</h2><table><thead><tr><th scope="col">Program</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">SABnzbd</th><td>Downloads from Usenet and unpacks</td></tr>
+<tr><th scope="row">Radarr</th><td>Finds movies, names them and puts them in your library</td></tr>
+<tr><th scope="row">Sonarr</th><td>Does the same for shows, and can get new episodes when they air</td></tr>
+<tr><th scope="row">Jellyfin</th><td>Plays your library on the TV. Only if you want it</td></tr></tbody></table></div>
+</div></section>
+<section class="band"><div class="in two-up">
+<div><h2>Your library stays as it is</h2><p>The setup moves, renames and deletes nothing. Plex and an earlier Radarr or Sonarr are left alone, and no ports are opened on your router.</p><p>Passwords and keys are saved only on your NAS and your iPhone. There is no account with us.</p></div>
+<div><h2>Who it isn’t for</h2><p>If you already run Radarr and Sonarr and like how they work, you probably don’t need this. It is made for people who start from zero.</p><p>It is also new. So far it has been tested on one real NAS, a DS918+. <a href="faq.html">More questions and answers</a></p></div>
+</div></section></main>
+<footer class="band"><div class="in">
+<p><a href="https://apps.apple.com/app/id6852285426">App Store</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/archive/refs/heads/main.zip">Setup package</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/myhaoliu/nasmediagrab-setup/blob/main/SUPPORT.md">Help</a> · <a href="mailto:support@punvia.com">support@punvia.com</a></p>
+<p>Made by Punvia LLC. This website sets no cookies and doesn’t track you. GitHub hosts it.</p>
+<p>NASMediaGrab comes with no movies, shows or links to them. It is not connected to Synology, SABnzbd, Radarr, Sonarr, Jellyfin, Plex or TMDB. It uses the TMDB API but is not endorsed or certified by TMDB. The pictures show the app’s demo with free films.</p>
+</div></footer>
+</body>
+</html>

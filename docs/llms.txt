@@ -1,0 +1,25 @@
+# NASMediaGrab
+
+> A free iPhone app that adds movies and shows to your own Synology NAS, with a free setup package that installs SABnzbd, Radarr and Sonarr and connects them. Made by Punvia LLC. On the iPhone's Home Screen the app is called MediaGrab.
+
+## Facts
+
+- Needs: a Synology NAS with Container Manager and DSM 7.2 or newer, an iPhone with iOS 18 or newer, and a Mac or Windows PC for the setup
+- Price: the app and the setup package are free, without purchases or ads
+- Other costs: a Usenet provider (paid) and an indexer (usually paid), which people sign up for themselves. A TMDB key is free
+- Installs on the NAS: SABnzbd, Radarr, Sonarr and, if wanted, Jellyfin. Works next to Plex
+- Away from home: saves requests until the iPhone is home, or connects through an optional relay that can't read the messages
+- Tested so far on one real NAS, a DS918+ with DSM 7.2.2
+- Uses Usenet, not torrents. Comes with no movies, shows or links to them
+- Licence: the setup package is open source (MIT), the app is not
+- Not connected to Synology, SABnzbd, Radarr, Sonarr, Jellyfin, Plex or TMDB
+
+## Pages
+
+- [Overview](https://myhaoliu.github.io/nasmediagrab-setup/)
+- [Setup guide](https://myhaoliu.github.io/nasmediagrab-setup/setup.html)
+- [Questions and answers](https://myhaoliu.github.io/nasmediagrab-setup/faq.html)
+- [App Store](https://apps.apple.com/app/id6852285426)
+- [Setup package and its code](https://github.com/myhaoliu/nasmediagrab-setup)
+- [Privacy](https://github.com/myhaoliu/nasmediagrab-setup/blob/main/PRIVACY.md)
+- Help: support@punvia.com

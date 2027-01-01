@@ -1,10 +1,19 @@
-# MediaGrab: setup for your NAS
+# NASMediaGrab: SABnzbd, Radarr and Sonarr on your Synology NAS, with an iPhone app
 
 Search for a movie or show on your iPhone, tap once, and it lands on your Synology NAS, unpacked and named.
 What you already own is recognized, so you don't download it twice.
 
-This package installs the free programs that do the work and connects them to your accounts. Then you scan a
-code with the free iPhone app, [NASMediaGrab](https://apps.apple.com/app/id6852285426) in the App Store.
+This free package (MediaGrab for short) installs SABnzbd, Radarr and Sonarr in Container Manager and connects them to each other and to
+your accounts. Then you scan a code with the free iPhone app, [NASMediaGrab](https://apps.apple.com/app/id6852285426) in the App Store.
+
+<img src="docs/explore.jpg" width="230" alt="The app's Explore page: filters and rows of movie posters, with a check mark on the movies you have"> <img src="docs/quality.jpg" width="230" alt="The app asks whether to download a movie in 1080p or 4K"> <img src="docs/downloads.jpg" width="230" alt="The app's Downloads page with progress bars">
+
+| It installs | For |
+|---|---|
+| SABnzbd | Downloading from Usenet and unpacking |
+| Radarr | Movies |
+| Sonarr | Shows, and new episodes when they air |
+| Jellyfin, if you want it | Watching on a TV |
 
 ## What you need
 
@@ -15,6 +24,9 @@ code with the free iPhone app, [NASMediaGrab](https://apps.apple.com/app/id68522
   1. A **Usenet provider** (paid)
   2. An **indexer** with API access (usually paid)
   3. **TMDB**, for posters and descriptions (free)
+
+So far this has been tested on one real NAS, a DS918+ with DSM 7.2.2. If you try another model, please
+[tell us](mailto:support@punvia.com) how it went.
 
 Not sure your NAS can do it? Start with the setup. If the setup page opens, the programs run on your NAS, and you
 can get the accounts after that. Nothing else on your NAS is changed.
