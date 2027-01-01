@@ -16,9 +16,9 @@
 
 ## Pages
 
-- [Overview](https://myhaoliu.github.io/nasmediagrab-setup/)
-- [Setup guide](https://myhaoliu.github.io/nasmediagrab-setup/setup.html)
-- [Questions and answers](https://myhaoliu.github.io/nasmediagrab-setup/faq.html)
+- [Overview](https://nasmediagrab.punvia.workers.dev/)
+- [Setup guide](https://nasmediagrab.punvia.workers.dev/setup)
+- [Questions and answers](https://nasmediagrab.punvia.workers.dev/faq)
 - [App Store](https://apps.apple.com/app/id6852285426)
 - [Setup package and its code](https://github.com/myhaoliu/nasmediagrab-setup)
 - [Privacy](https://github.com/myhaoliu/nasmediagrab-setup/blob/main/PRIVACY.md)

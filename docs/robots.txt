@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://myhaoliu.github.io/nasmediagrab-setup/sitemap.xml
+Sitemap: https://nasmediagrab.punvia.workers.dev/sitemap.xml

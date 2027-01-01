@@ -6,6 +6,9 @@ What you already own is recognized, so you don't download it twice.
 This free package (MediaGrab for short) installs SABnzbd, Radarr and Sonarr in Container Manager and connects them to each other and to
 your accounts. Then you scan a code with the free iPhone app, [NASMediaGrab](https://apps.apple.com/app/id6852285426) in the App Store.
 
+The [website](https://nasmediagrab.punvia.workers.dev/) has a [setup guide](https://nasmediagrab.punvia.workers.dev/setup) and
+[common questions](https://nasmediagrab.punvia.workers.dev/faq).
+
 <img src="docs/explore.jpg" width="230" alt="The app's Explore page: filters and rows of movie posters, with a check mark on the movies you have"> <img src="docs/quality.jpg" width="230" alt="The app asks whether to download a movie in 1080p or 4K"> <img src="docs/downloads.jpg" width="230" alt="The app's Downloads page with progress bars">
 
 | It installs | For |
